@@ -10,6 +10,12 @@ PunchPaw is free and open source (AGPL-3.0-or-later). It collects nothing and ne
 - For more punch, raise SC High-pass so the sub does not trigger the unit, and keep Timing on Auto, or switch to Manual and set a slower Attack (10 to 30 ms) so the front of the kick passes before the unit clamps down.
 - Use Ceiling as a safety: it is a soft clipper at the very end that stops peaks going over the chosen level.
 
+# About and updates
+- The About & Support window has two buttons for updates and the source code.
+- Open Studio 87 Gear Updater: opens Studio 87 Gear Updater to check this plugin for updates. Nothing is sent anywhere. If it is not installed, the GitHub page opens instead and a one-line note tells you so.
+- Open on GitHub: opens this plugin's home page on GitHub in your browser. Nothing is sent by the plugin.
+- Get Studio 87 Gear Updater from github.com/SpeakingColors/gearupdater/releases.
+
 # Recommendations
 - Kick: Threshold so only the body is turned down, Ratio 4:1 to 8:1, SC High-pass around 60 to 100 Hz, Ceiling at -3 dBFS or lower for hard dance kicks.
 - Snare: Ratio 4:1 to 6:1, Attack manual 10 to 15 ms for crack, Release 60 to 100 ms.
