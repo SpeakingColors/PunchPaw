@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 # The release workflow rewrites the version below from the tag so menu, installer and release agree.
-project(PunchPaw VERSION 0.1.0)
+project(PunchPaw VERSION 0.1.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -70,6 +70,6 @@ if(PP_BUILD_SNAPSHOT)
     juce_add_console_app(PunchPawSnapshot PRODUCT_NAME "PunchPawSnapshot")
     target_sources(PunchPawSnapshot PRIVATE tools/snapshot.cpp ${PP_SOURCES})
     target_compile_definitions(PunchPawSnapshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
-        JUCE_STANDALONE_APPLICATION=1 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="PunchPaw" JucePlugin_VersionString="0.1.0")
+        JUCE_STANDALONE_APPLICATION=1 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="PunchPaw" JucePlugin_VersionString="0.1.1")
     target_link_libraries(PunchPawSnapshot PRIVATE PunchPawAssets juce::juce_audio_utils juce::juce_recommended_config_flags)
 endif()

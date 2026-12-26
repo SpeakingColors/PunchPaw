@@ -143,7 +143,7 @@ code,kbd{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;backgrou
 <p>AGPL-3.0-or-later. Built with JUCE (AGPLv3). Fonts: Barlow Condensed and JetBrains Mono, SIL Open Font Licence 1.1 (texts in the source folder <code>assets/fonts</code>). Source: <a href="https://github.com/SpeakingColors/Purrrstressor">github.com/SpeakingColors/Purrrstressor</a>. Optional support: <a href="https://ko-fi.com/studio87">ko-fi.com/studio87</a>.</p>
 </main></body></html>
 '''
-ver = '0.1.0'
+ver = '0.1.1'
 tour = '<p class="dim">Numbers in the picture match the table.</p>'
 open('docs/manual.html', 'w').write(page.replace('@VER@', ver).replace('@TABLE@', table).replace('@TOUR@', tour))
 print('manual ok', len(rows), 'controls')
