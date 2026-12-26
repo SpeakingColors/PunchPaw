@@ -38,4 +38,4 @@ Your saved presets (kept on remove unless you choose to delete them)
 Manual: PunchPaw-manual.pdf (an interface tour of every control, plus recommendations).
 Checksums: SHA256SUMS.
 Licence: AGPL-3.0-or-later (see LICENSE). Free to use, copy and change.
-This is a test build until it has been checked on real machines.
+It has not been checked on real machines yet.

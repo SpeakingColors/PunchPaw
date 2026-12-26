@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 # The release workflow rewrites the version below from the tag so menu, installer and release agree.
-project(PunchPaw VERSION 0.1.1)
+project(PunchPaw VERSION 0.1.2)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,7 @@ juce_add_binary_data(PunchPawAssets SOURCES
 set_target_properties(PunchPawAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 juce_add_plugin(PunchPaw
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/punchpaw-512.png" ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/punchpaw-256.png"
     COMPANY_NAME "Studio 87"
     PLUGIN_MANUFACTURER_CODE Stu8
     PLUGIN_CODE PnPw

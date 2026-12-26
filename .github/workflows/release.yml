@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Publish a pre-release with this tag (for example v0.1.0). Leave empty to only build.'
+        description: 'Publish a release with this tag (for example v0.1.0). Leave empty to only build.'
         required: false
         default: ''
       skip_macos:
@@ -57,7 +57,7 @@ jobs:
       - name: Stage files
         run: |
           mkdir -p stage/vst3
-          v=$(find build -type d -name "*.vst3" | head -1); echo "VST3: $v"
+          v=$(ls -d build/*_artefacts/Release/VST3/"$PRODUCT.vst3" | head -1); echo "VST3: $v"
           test -n "$v"
           cp -r "$v"/. "stage/vst3/"
           cp manual/*.pdf "stage/$NAME-manual.pdf"
@@ -68,6 +68,17 @@ jobs:
           [ -f "$iscc" ] || { choco install innosetup -y --no-progress; }
           "$iscc" "//DName=$NAME" "//DProduct=$PRODUCT" "//DVersion=$ver" packaging/windows.iss
           test -s "Output/$NAME-Setup.exe"
+      - name: Install it and load the installed plugin
+        timeout-minutes: 15
+        run: |
+          MSYS2_ARG_CONV_EXCL='*' "Output/$NAME-Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          p="/c/Program Files/Common Files/VST3/$PRODUCT.vst3"; find "$p" -type f
+          [ -f "$p/Contents/x86_64-win/$PRODUCT.vst3" ] || { echo "::error::the installer did not install the plugin"; exit 1; }
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pv.zip" | sha256sum -c -
+          7z x -y pv.zip > /dev/null
+          set +e; ./pluginval.exe --strictness-level 5 --validate-in-process --skip-gui-tests --timeout-ms 120000 --validate "C:\\Program Files\\Common Files\\VST3\\$PRODUCT.vst3" 2>&1 | tee pv.log; code=${PIPESTATUS[0]}
+          tail -n 4 pv.log | while IFS= read -r l; do echo "::notice::${l:0:300}"; done; exit "$code"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows
@@ -92,7 +103,7 @@ jobs:
         run: |
           ver="${TAGIN:-$GITHUB_REF_NAME}"; ver="${ver#v}"; echo "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || ver=0.0.1
           id="io.github.speakingcolors.$(echo "$NAME" | tr 'A-Z' 'a-z')"
-          v=$(find build -type d -name "*.vst3" | head -1)
+          v=$(ls -d build/*_artefacts/Release/VST3/"$PRODUCT.vst3" | head -1)
           echo "VST3: $v"; test -n "$v"
           mkdir -p root/vst3 root/app root/doc
           osacompile -o "root/app/Uninstall $PRODUCT.app" packaging/macos-uninstall.applescript
@@ -106,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos
-          path: "*.pkg"
+          path: "${{ env.NAME }}-macOS.pkg"
 
   linux-native:
     runs-on: ubuntu-24.04
@@ -118,7 +129,7 @@ jobs:
           ver="${TAGIN:-$GITHUB_REF_NAME}"; ver="${ver#v}"; if echo "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then sed -i.bak -E "s/^(project\([A-Za-z0-9_]+ VERSION )[0-9.]+/\1$ver/" CMakeLists.txt; rm -f CMakeLists.txt.bak; fi
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 4
-          v=$(find build -type d -name "*.vst3" | head -1); echo "VST3: $v"; test -n "$v"
+          v=$(ls -d build/*_artefacts/Release/VST3/"$PRODUCT.vst3" | head -1); echo "VST3: $v"; test -n "$v"
           mkdir -p out && tar -C "$(dirname "$v")" -czf "out/$NAME-linux-vst3.tar.gz" "$(basename "$v")"
           mkdir -p app && cp "$(find build -path '*Standalone*' -type f -name "$PRODUCT" | head -1)" app/app
           cmake -S packaging/linux-setup -B build-setup -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_JUCE="$PWD/build/_deps/juce-src"
@@ -210,7 +221,7 @@ jobs:
           if ls parts/macos/*.pkg >/dev/null 2>&1; then cp parts/macos/*.pkg "$d/macos/"; else rmdir "$d/macos"; echo "macOS was skipped in this run" > "$d/NO-MACOS.txt"; fi
           cp parts/linux-native/* parts/flatpak-*/* parts/linux-setup/* "$d/linux/"
           chmod +x "$d/linux/$NAME-Setup"      # artifacts lose this; zip keeps it, and so does extracting on Linux
-          cp parts/manual/*.pdf "$d/"; cp LICENSE "$d/"
+          cp parts/manual/*.pdf "$d/"; cp LICENSE LOGO.txt "$d/"
           cp packaging/INSTALL.txt "$d/INSTALL.txt"
           (cd "$d" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
           zip -r "$d.zip" "$d"
@@ -230,5 +241,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "$ZIP" --clobber
-          else gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --prerelease --title "$PRODUCT $TAG (test build)" --notes "Test build."; fi
-          if [ -f release/NOTES.md ]; then gh release edit "$TAG" --notes-file release/NOTES.md; fi
+          else gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --latest --title "$PRODUCT $TAG" --notes-file release/NOTES.md; fi
+          if [ -f release/NOTES.md ]; then gh release edit "$TAG" --prerelease=false --latest --title "$PRODUCT $TAG" --notes-file release/NOTES.md; fi

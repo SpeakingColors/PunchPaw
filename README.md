@@ -8,7 +8,7 @@ A free, open source, cat-themed kick and drum limiter/compressor (VST3, Linux fi
 <p align="center"><sub>The real plugin window, rendered offscreen from the compiled code.</sub></p>
 
 ## Status
-Version 0.1.1 is a test build: it compiles and passes the automated tests on Linux and Windows and pluginval, but it has not yet been checked by ear in real hosts or on real Windows and macOS machines. See [ROADMAP.md](ROADMAP.md) for what is verified and what is not.
+It compiles and passes the automated tests on Linux and Windows and pluginval, but it has not yet been checked by ear in real hosts or on real Windows and macOS machines. See [ROADMAP.md](ROADMAP.md) for what is verified and what is not.
 
 ## Download
 Get the zip from the [latest release](https://github.com/SpeakingColors/PunchPaw/releases). It holds installers for Windows (.exe), macOS (.pkg) and Linux (Flatpak extension and a plain .vst3), the PDF manual with an interface tour, INSTALL.txt and SHA256SUMS. Everything works offline.

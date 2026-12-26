@@ -17,7 +17,7 @@ public:
     void setViewForTesting (int v);
     void forceRunForTesting();
 
-    static constexpr int kW = 1200, kH = 570;
+    static constexpr int kW = 1200, kH = 544;
 
 private:
     PunchPawProcessor& proc;
